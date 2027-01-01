@@ -115,7 +115,7 @@ body.apv #act2{bottom:calc(env(safe-area-inset-bottom,0px) + 186px)!important}
 <div id="stp" class="pnl card"><button class="xb" id="stx">✕</button><div class="ti">Stato di vita</div><div class="tx" id="stt"></div><div class="o"><button id="stc">Chiudi</button></div></div>
 <div id="ap" class="pnl card"><div class="ti" id="apt"></div><div id="apb"><i id="api"></i></div><div class="o"><button id="apx">Interrompi</button></div></div>
 <div id="mp" class="pnl card"><button class="xb" id="mpx">✕</button><div class="ti">Mappa di Ashport</div><div class="tx">Tocca un luogo (sulla mappa o nell’elenco) per andarci: cammini da solo finché non muovi il pad.</div><canvas id="bm" width="380" height="243"></canvas><div class="o" id="mpl"></div></div>
-<div id="menu" class="card"><div style="margin-bottom:6px" id="perf">LOST LIFE · versione 3.5</div>
+<div id="menu" class="card"><div style="margin-bottom:6px" id="perf">LOST LIFE · versione 3.5.1</div>
  <button id="mSave">Salva ora</button><button id="mNew">Nuova partita</button><button id="mClose">Chiudi</button></div>
 <div id="intro"><div class="in"><h1>LOST LIFE</h1><div class="sub">Ashport, marzo 1930 · versione <span id="iv"></span></div>
  <p id="introT">Dopo diciannove giorni di mare sbarchi al Molo 9 con una valigia leggera, l’orologio di tuo padre e venti centesimi. Nessuno ti aspetta. Nessuno sa chi sei.</p>
@@ -1152,7 +1152,6 @@ function findPath(x0,y0,x1,y1){
 function vehBlock(x,y,pad){for(const v of VEH){const dx=x-v.x,dy=y-v.y;if(Math.abs(dx)>v.len||Math.abs(dy)>v.len)continue;const c=Math.cos(v.ang),s=Math.sin(v.ang),lx=dx*c+dy*s,ly=-dx*s+dy*c;if(Math.abs(lx)<v.len/2+pad&&Math.abs(ly)<v.wid/2+pad)return true}
  for(const T of TR)if(Math.abs(x-T.x)<T.len/2+pad&&Math.abs(y-T.y)<12+pad)return true;return false}
 const freeP=(x,y)=>free(x,y)&&!vehBlock(x,y,3);
-function moveFree(vx,vy){const p=S.p;if(freeP(p.x+vx,p.y+vy)){p.x+=vx;p.y+=vy}else if(freeP(p.x+vx,p.y))p.x+=vx;else if(freeP(p.x,p.y+vy))p.y+=vy}
 function trafficClose(x,y){for(const v of VEH){if(v.v<6)continue;const c=Math.cos(v.ang),s=Math.sin(v.ang),dx=x-v.x,dy=y-v.y,lx=dx*c+dy*s,ly=-dx*s+dy*c;if(lx>-v.len/2-6&&lx<v.len/2+70&&Math.abs(ly)<v.wid/2+14)return true}
  for(const T of TR)if(T.wait<=0&&Math.abs(y-T.y)<20&&(x-T.x)*T.dir>-T.len/2&&(x-T.x)*T.dir<T.len/2+80)return true;return false}
 function want(id){const d=NPCD[id],h=hour();let key;
@@ -1445,7 +1444,7 @@ function paintBakeryFancy(){const c=paintBakery(),g=c.getContext('2d');
  return c}
 
 //#### MODULO: LAVORO AL BAR: lavare bicchieri o servire, con memoria dei turni ####
-const GAME_VERSION='3.5';
+const GAME_VERSION='3.5.1';
 INTR.bar.sink=[96,46];INTR.bar.rack=[214,46];INTR.bar.dirtyPts=[[76,167],[180,167],[284,167],[110,94],[190,94]];
 function lastJob(kind,type){const h=(S.jobHist||[]).filter(j=>j.k===kind&&(!type||j.type===type));return h[h.length-1]||null}
 function ninoLavoro(){const lw=lastJob('bar','wash'),ls=lastJob('bar','serve'),last=(S.jobHist||[]).filter(j=>j.k==='bar').slice(-1)[0],L=['Nino smette di asciugare e ti guarda con attenzione.'];
@@ -2093,7 +2092,6 @@ function statusHtml(){ensureWd();const p=S.p,e=s=>String(s).replace(/&/g,'&amp;'
 function reportCrime(a){S.wanted={until:S.t+240+a.sev*120,x:a.x,y:a.y,car:a.car,foot:a.foot,coat:a.coat};S.heat=clamp(S.heat+a.sev*8,0,100);for(const id in COP){const n=S.npc[id],c=COP[id];if(n.in||c.mode==='chase')continue;if(Math.hypot(n.x-a.x,n.y-a.y)<1100){c.mode='respond';c.rx=a.x;c.ry=a.y;c.rt=0}}}
 function copKnows(id){const W=S.wanted;if(!W||S.t>W.until)return false;const n=S.npc[id],d=Math.hypot(n.x-S.p.x,n.y-S.p.y);if(S.p.roof&&d>60)return false;if(DRIVE)return(!!W.car&&DRIVE.col===W.car)||(!!W.foot&&d<60);return!!W.foot&&(W.coat===pStyle().coat||d<70)}
 function stolenTick(){const D=DRIVE;if(!D||!D.stolen||D.reported)return;if(D.rep===undefined)D.rep=S.t+60;if(S.t>=D.rep){D.reported=1;S.wanted={until:S.t+360,car:D.col,foot:false,coat:null};S.heat=clamp(S.heat+12,0,100)}}
-function inAlley(){for(const k of['alleyB','alleyC','vicolo','ovest'])if(SP[k]&&Math.hypot(SP[k][0]-S.p.x,SP[k][1]-S.p.y)<60)return true;return false}
 function wantedTick(){if(S.wanted){if(S.t>S.wanted.until)S.wanted=null;else if(INT)S.wanted.until-=.05;else if(S.p.roof)S.wanted.until-=.12}}
 function copStopOk(id){if(PN||ACT||RIDE||S.fl['cs'+day()+id])return false;if(DRIVE?(!DRIVE.stolen&&!carryOn()):(S.heat<20&&!carryOn()))return false;return Math.random()<(DRIVE?.003:.0006)*(1+S.heat/25)*(S.fl.docs&&day()<S.fl.docs?.3:1)}
 function copStop(id){S.fl['cs'+day()+id]=1;P.path=[];JOY.x=JOY.y=0;const rep=DRIVE&&DRIVE.reported,o=[];
@@ -2102,8 +2100,6 @@ function copStop(id){S.fl['cs'+day()+id]=1;P.path=[];JOY.x=JOY.y=0;const rep=DRI
  o.push(btn('Offri 30¢ «per il disturbo»',()=>{if(!spend(30))return busted(id);if(Math.random()<(rep?.2:.55)){S.heat=Math.max(0,S.heat-4);return ex('Agente','Per il disturbo',['L’agente intasca. «Non vi ho mai visto.»'],[])}S.heat+=12;return busted(id)}));
  if(DRIVE)o.push(btn('Accelera e scappa',()=>{DRIVE.v=140;startChase(id);S.wanted={until:S.t+360,car:DRIVE.col,foot:false,coat:null};return null}));
  openPanel(cvx('Posto di controllo',['Una pattuglia ti fa segno di fermarti.','«Documenti, prego.»'],o))}
-function hideNow(where){for(const k in COP){COP[k].mode='patrol';S.npc[k].path=[];S.npc[k].pk=null}CHASE=0;if(S.wanted){S.wanted.until=Math.min(S.wanted.until,S.t+120);S.wanted.coat=null}adv(40,false);note('Ti nascondi '+where+'. La pattuglia passa senza fermarsi.');openPanel(cvx('Nascosto',['Chiudi la porta alle tue spalle. Passi pesanti sul selciato, voci che chiedono se qualcuno ha visto un uomo correre.','Aspetti in silenzio finché tutto tace.']))}
-function hideTry(id){const home=S.fl.hm&&S.fl.hm.b===id,own=inBld(id)||[],best=own.reduce((m,i)=>Math.max(m,S.npc[i].fr||0,S.npc[i].trust||0),0);if(home||best>=2){hideNow(home?'a casa tua':'da '+(own.length?NPCD[own[0]].n:'amici'));return false}say('Ti guardano e ti chiudono la porta: «Non voglio guai con la polizia.»');return false}
 //#### MODULO: BANCA ####
 const bk=()=>S.fl.bk=S.fl.bk||{bal:0,loan:0,due:0,last:day(),run:0};
 function bankDaily(){const B=bk();if(B.bal>0&&day()-B.last>=7){const w=Math.floor((day()-B.last)/7);B.bal=Math.round(B.bal*Math.pow(1.001,w));B.last+=w*7}if(B.bal<=0)B.last=day();
@@ -2535,22 +2531,6 @@ function paintB(g,lg,b,R){restyle(b);const{x,y,w,h}=b,gy=y+h+FH,gt=gy-G,fy=gt,dp
  if(b.ac&&shop){const ay=gt+16;for(let xx=x+6,i=0;xx<x+w-10;xx+=8,i++){g.fillStyle=i%2?'#efe6cc':b.ac;g.fillRect(xx,ay,8,4.5);g.beginPath();g.arc(xx+4,ay+4.5,4,0,3.1416);g.fill()}g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x+6,ay+9,w-12,2.5)}
  g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=2;g.beginPath();g.moveTo(x+1,y+h);g.lineTo(x+1,y+1);g.lineTo(x+w,y+1);g.stroke();g.strokeStyle='rgba(0,0,0,.4)';g.beginPath();g.moveTo(x+w-1,y+1);g.lineTo(x+w-1,y+h-1);g.lineTo(x,y+h-1);g.stroke()}
 function paintFacades(){const g=MAP.getContext('2d'),lg=LIT.getContext('2d');
- for(const b of BLD){const R=rngf(idn(b.id||'x')+b.x*3+b.y),{x,y,w,h}=b,U=bUh(b),gy=y+h+FH,gt=gy-G,rh=gt-U-y,fy=gt,dp=b.door[0],wl=b.kind==='wh'||b.kind==='church',cas=/^casa/.test(b.id)||!b.n;
-    g.fillStyle=shade(b.wc,30);g.fillRect(dp-13,gy-1.5,26,2.6);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(dp-13,gy+1,26,1.6);
-  if(b.n&&b.it){g.font='bold 8.5px Georgia';const tw=g.measureText(b.n).width;if((w-8-tw)/2>=16){g.save();g.translate(x+14,gt+9);g.scale(.58,.58);bladeSign(g,b.id,0,-6,1);g.restore()}}
-  {const lx=dp-18;g.fillStyle='#1c1c1e';g.fillRect(lx,gy-32,1.4,6);g.fillStyle='#f0d890';g.beginPath();g.arc(lx+.7,gy-34,2,0,6.3);g.fill();const gl=lg.createRadialGradient(lx+.7,gy-34,1,lx+.7,gy-34,16);gl.addColorStop(0,'rgba(255,200,110,.3)');gl.addColorStop(1,'rgba(255,200,110,0)');lg.fillStyle=gl;lg.fillRect(lx-16,gy-50,34,34)}
-  if(b.id==='banca')for(const cx of[x+9,x+w-15]){g.fillStyle=shade(b.wc,46);g.fillRect(cx,gt+16,6,G-16);g.fillRect(cx-2,gt+14,10,3);g.fillRect(cx-2,gy-3,10,3);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(cx+4,gt+17,2,G-20)}
-  if(!wl&&rh>=14){g.strokeStyle=shade(b.rc,-26);g.lineWidth=2.4;g.strokeRect(x+2,y+2,w-4,rh-3);g.fillStyle='rgba(255,255,255,.035)';g.fillRect(x+4,y+4,w-8,Math.min(8,rh/3));
-   const px=x+10,pw=w-20,py=y+6,ph=rh-12;
-   if(R()<.85){const cx=px+R()*(pw-14),cy=py+R()*Math.max(1,ph-10);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(cx+3,cy+3,9,9);g.fillStyle='#8a4a3a';g.fillRect(cx,cy,8,8);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(cx,cy,8,2);g.fillStyle='#2a1c14';g.fillRect(cx+2,cy-3,4,3);g.fillStyle='rgba(205,203,196,.0)';CHIMS.push([cx+x*0,cy-2,R()])}
-   if(R()<.4&&w>120){const tx=px+R()*(pw-26),ty=py;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(tx+14,ty+Math.min(ph,26),12,4,0,0,6.3);g.fill();g.fillStyle='#4a3220';for(const sx of[4,22]){g.fillRect(tx+sx,ty+9,1.8,Math.min(ph,26)-9)}g.fillStyle='#6a4a30';g.fillRect(tx+3,ty+2,20,12);g.fillStyle='rgba(0,0,0,.22)';for(let i=0;i<5;i++)g.fillRect(tx+3+i*4,ty+2,1,12);g.fillStyle='#8a6a40';g.beginPath();g.moveTo(tx+1,ty+2);g.lineTo(tx+13,ty-5);g.lineTo(tx+25,ty+2);g.closePath();g.fill();g.fillStyle='#2f2a24';g.fillRect(tx+3,ty+6,20,1);g.fillRect(tx+3,ty+11,20,1)}
-   if(R()<.5){const vx=px+R()*(pw-14),vy=py+ph*.55;g.fillStyle='#4a4c50';g.fillRect(vx,vy,10,6);g.fillStyle='#7a7c80';g.fillRect(vx,vy,10,2)}
-   if(R()<.35&&pw>80){const lx2=px+R()*(pw-50);g.strokeStyle='#33302a';g.lineWidth=1;g.beginPath();g.moveTo(lx2,py+ph-4);g.lineTo(lx2+50,py+ph-4);g.stroke();for(let i=0;i<5;i++){g.fillStyle=['#e8e0d0','#a8362a','#4a6a8a','#d8c070','#e8e0d0'][i];g.fillRect(lx2+3+i*9,py+ph-3,5,6)}}}
-  if(!wl&&!b.it&&R()<.55){const bx=x+16+R()*(w-60);if(Math.abs(bx-dp)>34){const kind=Math.floor(R()*3),by=gy-1;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(bx+5,by+10,7,2.4,0,0,6.3);g.fill();if(kind===0){g.fillStyle='#2a2c30';g.fillRect(bx,by,7,9);g.fillStyle='#4a4c50';g.fillRect(bx-.5,by-1,8,2.2)}else if(kind===1){g.fillStyle='#6a4a2a';g.fillRect(bx,by,9,9);g.fillRect(bx+9,by+4,6,5);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(bx,by+4,9,.7)}else{g.fillStyle='#5a3a1c';g.beginPath();g.ellipse(bx+5,by+5,5,6,0,0,6.3);g.fill();g.fillStyle='#2a1a0c';g.fillRect(bx,by+3,10,.9);g.fillRect(bx,by+7,10,.9)}}}}
- for(const sx of[262,862,1462]){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(sx+1,269,4,2,0,0,6.3);g.fill();g.fillStyle='#b02a22';g.fillRect(sx-2,263,4,6);g.fillRect(sx-3,261.5,6,3);g.fillStyle='#e8c060';g.fillRect(sx-1,267,2,1)}
- for(const sx of[352,952,1552]){g.fillStyle='#1f3a5a';g.fillRect(sx-4,262,8,9);g.fillStyle='#d8d0b8';g.fillRect(sx-3,264,6,1.4);g.fillStyle='#14202e';g.fillRect(sx-4,271,2,2);g.fillRect(sx+2,271,2,2)}}
-
-function paintFacades(){const g=MAP.getContext('2d'),lg=LIT.getContext('2d');
  for(const b of BLD){const R=rngf(idn(b.id||'x')+b.x*3+b.y),{x,y,w,h}=b,_o=b.obs=[],U=bUh(b),gy=y+h+FH,gt=gy-G,rh=gt-U-y,fy=gt,dp=b.door[0],wl=b.kind==='wh'||b.kind==='church',cas=/^casa/.test(b.id)||!b.n;
     g.fillStyle=shade(b.wc,30);g.fillRect(dp-13,gy-1.5,26,2.6);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(dp-13,gy+1,26,1.6);
   if(b.n&&b.it){g.font='bold 8.5px Georgia';const tw=g.measureText(b.n).width;if((w-8-tw)/2>=16){g.save();g.translate(x+14,gt+9);g.scale(.58,.58);bladeSign(g,b.id,0,-6,1);g.restore()}}
@@ -2663,7 +2643,6 @@ function roofDate(id){const d=NPCD[id],r=rom(id);S.fl.rdate=S.fl.rdate||{};S.fl.
 //#### MODULO: TETTI 3: pedinamento e imboscata ####
 NPCD.bersaglio={n:'Un uomo in cappotto grigio',r:'sconosciuto',tone:'sospettosa',st:{coat:'#6a6a70',hair:'#2a2a2a',skin:'#d9a87c',pants:'#26262c',hat:'#3a3a3e',band:'#1c1c1c',build:1.05},sch:[[0,'casaH']]};
 const RNOW=()=>window.__fakeNow||performance.now(),TL=()=>S.fl.tl,stopPt=s=>s.b?BI[s.b].door:s.pt;
-function pickShops(n){const c=BLD.filter(b=>b.it&&b.door&&!['banca','agenzia','ristorante','palestra','benzinaio'].includes(b.id)).sort(()=>Math.random()-.5),out=[];for(const b of c){if(out.length&&Math.hypot(b.door[0]-out[out.length-1].door[0],b.door[1]-out[out.length-1].door[1])<240)continue;out.push(b);if(out.length>=n)break}return out}
 function tailUI(on,txt,sus){let e=document.getElementById('tailui');if(!e){e=document.createElement('div');e.id='tailui';e.style.cssText='position:fixed;top:122px;left:50%;transform:translateX(-50%);z-index:50;background:rgba(20,15,10,.92);border:1px solid #8a6d32;border-radius:8px;padding:5px 10px;font:12px Georgia,serif;color:#efe4c8;min-width:170px;text-align:center;pointer-events:none';e.innerHTML='<div id="tuT"></div><div style="height:6px;background:#0009;border-radius:3px;margin-top:4px;overflow:hidden"><b id="tuB" style="display:block;height:100%;width:0"></b></div>';document.body.appendChild(e)}
  e.style.display=on?'block':'none';if(on){document.getElementById('tuT').textContent=txt;const b=document.getElementById('tuB');b.style.width=Math.round(sus)+'%';b.style.background=sus<40?'#7a9a4a':sus<75?'#c8a24a':'#b04a3a'}}
 function tailStart(kind,partner){const A=pickShops(kind==='tail'?3:2);if(A.length<(kind==='tail'?3:2))return null;let route,qb=null;
@@ -2702,8 +2681,6 @@ function ambushGo(){const T=TL(),pr=T.partner,n=S.npc[pr],d=NPCD[pr],tg=S.npc.be
  return c}})();
 (function(){const _fs=fenceSell;fenceSell=function(i,p){const it=(S.p.loot||[])[i];if(it&&it.src==='pegni')return ex('Bianchi','Questa roba…',['Bianchi prende l’oggetto tra le dita e ammutolisce. Poi sorride, freddo.','«Questo è mio. L’ho venduto io, due settimane fa… e mi è stato rubato ieri notte.»'],[btn('Esci',()=>{trustAdd('bianchi',-2);S.heat=clamp(S.heat+10,0,100);S.p.loot.splice(i,1);note('Bianchi sa chi è stato. Non ti aiuterà più, e ti ha tolto la refurtiva.');return null})]);return _fs(i,p)}})();
 function roofTick2(){tailTick();partnerTick()}
-function roofTick(){watchTick();roofTick2()}
-
 //#### MODULO: FAMIGLIA: la scalata nella malavita ####
 const FZ={ovest:'Molo e Porto',centro:'Piazza Vecchia',est:'Quartiere Est'},ZMAP={pensione:'ovest',rigattiere:'ovest',pegni:'ovest',bar:'centro',officina:'centro',ristorante:'centro',panetteria:'est',emporio:'est',giornale:'est'},zoneOf=b=>ZMAP[b.id]||(b.x<860?'ovest':b.x<1460?'centro':'est'),NOPIZZO=['banca','agenzia','chiesa','circolo','ambulatorio','magazzino','benzinaio','palestra','biliardi'];
 const PAYZ={bar:30,panetteria:20,rigattiere:18,emporio:28,pegni:35,officina:26,giornale:16,ristorante:60};
