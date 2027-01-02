@@ -85,3 +85,8 @@ body.apv #act2{bottom:calc(env(safe-area-inset-bottom,0px) + 186px)!important}
 #r5[style*="flex"]{display:grid!important}
 #hud .card{flex:0 1 auto;min-width:150px;max-width:calc(100vw - 190px)}
 #vig{box-shadow:inset 0 0 120px 8px rgba(20,10,0,.40)}
+body #pad,body.apv #pad{bottom:calc(env(safe-area-inset-bottom,0px) + var(--ap,0px) + 22px)!important}
+body #bAz,body.apv #bAz{bottom:calc(env(safe-area-inset-bottom,0px) + var(--ap,0px) + 168px)!important}
+body #act,body.apv #act,body #act2,body.apv #act2{right:12px;width:min(210px,calc(100vw - 172px));max-width:none;box-sizing:border-box}
+body #act,body.apv #act{bottom:calc(env(safe-area-inset-bottom,0px) + var(--ap,0px) + 18px)!important}
+body #act2,body.apv #act2{bottom:calc(env(safe-area-inset-bottom,0px) + var(--ap,0px) + 100px)!important}

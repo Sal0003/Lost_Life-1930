@@ -1742,7 +1742,7 @@ function rankCheck(){const M=misBook();
 function salvoBoard(){const M=misBook(),o=missionOffers(),L=[],h=M.hist.slice(-1)[0];
  const first2=!S.fl.salvoBoard;S.fl.salvoBoard=1;
  L.push(first2?'Salvo ti fa cenno di sedere e sposta una bottiglia: «Ci sono cose da fare, e persone adatte a farle. Vediamo cosa sai fare.»':h?(h.res===2?'«L’ultima volta hai fatto bene. Ho altro per te.»':h.res===1?'«L’ultima volta non è stato perfetto. Fai meglio.»':'«Non mi hai fatto una bella figura, la volta scorsa. Oggi voglio vedere altro.»'):'«Allora?»');
- if(M.fail>=3)return cvx('Salvo',['«Tre sgarbi di seguito. Per un paio di giorni non mi serve gente come te.»']);
+ if(M.fail>=3){const left=h?h.day+2-day():0;if(left>0)return cvx('Salvo',['«Tre sgarbi di seguito. Torna tra '+(left>1?left+' giorni':'un giorno')+'.»']);M.fail=0}
  const o2=o.filter(m=>!m.done).map(m=>offerBtn(m,false,()=>salvoBoard()));
  if(!o2.length)L.push('«Per oggi non ho altro. Torna domani.»');
  o2.push(btn('Chiedi un consiglio',()=>ex('Salvo','Che consiglio mi dai?',[S.cred<6?'«Comincia dalle cose semplici. Chi vuole correre prima di camminare finisce per terra.»':S.cred<25?'«Ora hai un nome: tienilo pulito. I nomi sporchi non servono a nessuno.»':'«I grandi lavori richiedono pazienza e un buon vestito. Ricordalo.»'],[])));
@@ -2194,7 +2194,7 @@ function openLines(id){const d=NPCD[id],n=S.npc[id],c=cvI(n),T=d.tone||'gentile'
  L.push(pk((DGR[T]||DGR.gentile)[st]));
  if(c.vis>0){if(g>=7)L.push('Sono passati '+g+' giorni dall’ultima volta.');else if(g>=2)L.push('Non vi vedevate da '+g+' giorni.');
   if(c.lastQ==='offeso'&&g>=1)L.push(pk(['«Ieri mi hai fatto una domanda poco gentile. Non l’ho dimenticato.»','«Speravo in un altro tono, ieri.»']));else if(c.lastQ==='buono'&&g>=1&&st>=1)L.push(pk(['«Ieri mi hai ascoltato davvero. Non capita spesso.»','«Dopo la chiacchierata di ieri mi sento meno solo.»']))}
- const evs=(DST[id]||GENEV);if(st>=1||(DST[id]&&c.vis>=2))for(let k=0;k<evs.length;k++){const e=evs[k];if(!c.ev[k]&&day()-(c.first===null?day():c.first)>=e[0]){c.ev[k]=1;c.curEv=e[1];L.push('Novità: '+e[1]);break}}
+ const evs=DST[id]||(d.cit?GENEV:[]);if(st>=1||(DST[id]&&c.vis>=2))for(let k=0;k<evs.length;k++){const e=evs[k];if(!c.ev[k]&&day()-(c.first===null?day():c.first)>=e[0]){c.ev[k]=1;c.curEv=e[1];L.push('Novità: '+e[1]);break}}
  return L}
 function offendNow(id,label){const d=NPCD[id],n=S.npc[id],c=cvI(n);frAdd(id,-.4);trustAdd(id,-.3);c.cool[label]=day()+3;c.bad++;c.lastQ='offeso';if(c.bad>=3){c.mute=day();c.bad=0;return ex(d.n,'Troppo',['«Basta così. Per oggi non voglio più parlare con te.»'],[])}return ex(d.n,label.replace(/[«»]/g,''),[OFFEND[d.tone||'gentile']||OFFEND.gentile],[])}
 function talkCfg(id){const d=NPCD[id],n=S.npc[id];if(id==='gino'&&TK.gino)return TK.gino();const c=cvI(n);CUR=id;
@@ -2204,7 +2204,7 @@ function talkCfg(id){const d=NPCD[id],n=S.npc[id];if(id==='gino'&&TK.gino)return
  const q=[],acts=[],seen={};
  const addQ=(label,f,pri)=>{if(c.cool[label]&&day()<c.cool[label])return;let gated=false;for(const[r,fn]of GATES)if(r.test(label)){if(!fn())return;gated=true}if(gated)pri=0;n.asked=n.asked||{};if(n.asked[label])return;if(seen[label])return;seen[label]=1;const th=persThr(label)*({sospettosa:1.6,sdegnoso:1.6,rude:1.6,chiacchierone:.5}[d.tone]||1);q.push({l:label,pri,f:()=>{if(/in giro/i.test(label))c.cool[label]=day()+1;else n.asked[label]=1;if(th&&(n.fr||0)<th)return offendNow(id,label);c.lastQ='buono';return f()}})};
  if(base)for(const o of base.opts){if(o.l[0]==='«'&&!DKEEP.test(o.l)&&!DREC.test(o.l))addQ(o.l,o.f,2);else acts.push(o)}
- n.topics=n.topics||{};for(const t of(TOPX[id]||[]).concat(TOPT[d.tone||'gentile']||[])){if(n.topics[t.id]||(t.req&&!t.req(n,id)))continue;addQ(gx(t.l,d),()=>playTopic(id,t),(TOPX[id]||[]).includes(t)?1:3)}
+ n.topics=n.topics||{};for(const t of(TOPX[id]||[]).concat(d.cit?TOPT[d.tone]||[]:[])){if(n.topics[t.id]||(t.req&&!t.req(n,id)))continue;addQ(gx(t.l,d),()=>playTopic(id,t),(TOPX[id]||[]).includes(t)?1:3)}
  if(c.vis>=0&&!n.workAsked){addQ('«Sa dove si può trovare lavoro, da queste parti?»',()=>{n.workAsked=1;know().giornale=know().giornale||day();know().porto=know().porto||day();return ex(d.n,'Sa dove si può trovare lavoro?',['«Prova la bacheca del giornale, al mattino. Al porto assumono dalle sei alle nove, e la chiesa dà una minestra a mezzogiorno.»'],[]) },0)}
  if(n.workAsked&&!n.hintAsked&&HINT2[id]&&(n.fr||0)>=1.5&&(n.trust||0)>=.3)addQ('«Cerco qualcosa che paghi meglio, anche fuori dai soliti canali.»',()=>{n.hintAsked=1;const h=HINT2[id];know()[h[0]]=day();note('Hai annotato un nome da cercare.');return ex(d.n,'Qualcosa che paghi meglio',['Si guarda intorno prima di rispondere.',h[1]],[])},0);
  else if(n.workAsked&&!n.hintAsked&&!HINT2[id]&&(n.fr||0)>=1)addQ('«Cerco qualcosa che paghi meglio, anche fuori dai soliti canali.»',()=>{n.hintAsked=1;return ex(d.n,'Qualcosa che paghi meglio',['«Non è roba per me. Chiedi a chi sta al bar la sera: sentono tutto.»'],[])},0);
@@ -2332,7 +2332,7 @@ function paintB(g,lg,b,R){restyle(b);const {x,y,w,h}=b,gy=y+h+FH,gt=gy-G,dp=b.do
  else{for(let i=0;i<w*h/38;i++){g.fillStyle='rgba(0,0,0,'+(.03+R()*.04)+')';g.fillRect(x+R()*w,y+R()*h,1.5,1.5)}for(let yy=y+12;yy<gt-U-2;yy+=12){g.fillStyle='rgba(0,0,0,.065)';g.fillRect(x+3,yy,w-6,1.6)}}
  if(U>0)upperFloors(g,lg,b,R,U,gt);else if(!(b.kind==='wh'||b.kind==='church')){g.fillStyle=shade(b.wc,34);g.fillRect(x-1.5,gt-1,w+3,4);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x-1.5,gt+3,w+3,2)}
  let gr=g.createLinearGradient(0,gt,0,gy);gr.addColorStop(0,shade(b.wc,14));gr.addColorStop(1,shade(b.wc,-22));g.fillStyle=gr;g.fillRect(x,gt,w,G);wallStyle(g,b,R,gt,G);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x,gt,w,1.5);
- if(b.n){g.fillStyle=b.sc||'#1b1712';g.fillRect(x+4,gt+3,w-8,12);g.strokeStyle='#d2aa55';g.lineWidth=.8;g.strokeRect(x+4.5,gt+3.5,w-9,11);g.fillStyle='#f0e2b0';g.font='bold 8.5px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText(b.n,x+w/2,gt+9.2)}
+ if(b.n){g.fillStyle=b.sc||'#1b1712';g.fillRect(x+4,gt+3,w-8,12);g.strokeStyle='#d2aa55';g.lineWidth=.8;g.strokeRect(x+4.5,gt+3.5,w-9,11);g.fillStyle='#f0e2b0';g.font='bold 8.5px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText(b.n,x+w/2,gt+9.2,w-14)}
  const wins=[];if(shop){for(const s of[-1,1])for(let k=0;;k++){const cx=dp+s*(60+k*34);if(cx-16<x+8||cx+16>x+w-8)break;wins.push(cx)}}else{for(let wx=x+14;wx<x+w-18;wx+=30){if(Math.abs(wx+9-dp)<24)continue;wins.push(wx+9)}}
  for(const cx of wins){const ww=shop?28:20,wy=shop?gt+TOP+2:gt+22,hh=shop?26:24,fr=shade(b.wc,38);g.fillStyle=fr;g.fillRect(cx-ww/2-2,wy-2,ww+4,hh+4);g.fillStyle='#161d26';g.fillRect(cx-ww/2,wy,ww,hh);if(shop)shopDisplay(g,b.id,cx,wy,ww,hh);g.fillStyle='rgba(180,210,230,.25)';g.fillRect(cx-ww/2,wy,ww,5);g.fillStyle=fr;g.fillRect(cx-.6,wy,1.2,hh);if(shop){g.fillRect(cx-ww/2,wy+hh-4,ww,1);g.fillStyle=shade(b.wc,-30);g.fillRect(cx-ww/2-2,wy+hh+2,ww+4,gy-(wy+hh)-2)}
   if(lg&&R()<.8){lg.fillStyle='rgba(255,200,110,.9)';lg.fillRect(cx-ww/2,wy,ww,hh);const rg=lg.createRadialGradient(cx,wy+hh/2,2,cx,wy+hh/2,24);rg.addColorStop(0,'rgba(255,190,90,.3)');rg.addColorStop(1,'rgba(255,190,90,0)');lg.fillStyle=rg;lg.fillRect(cx-24,wy-14,48,hh+28)}}
@@ -2422,7 +2422,7 @@ function heistGo(b){const H=RHEIST[b.id],d=day(),h=hour();rt().hz=rt().hz||{};
  if(rt().hz[b.id]!==undefined&&d-rt().hz[b.id]<6){say('Hanno cambiato il chiavistello da poco: non è il momento.');return}
  openPanel(cvx('La botola',['Una botola di ferro con un chiavistello arrugginito. Sotto, il buio del retrobottega di '+H.n+'.'],[btn('Forzarla in fretta con un attrezzo (rumoroso)',()=>heistRun(b,1)),btn('Scassinarla con pazienza (lento)',()=>heistRun(b,0)),btn('Lasciar perdere',()=>null)]))}
 function heistRun(b,noisy){rt().hz[b.id]=day();startAct({label:noisy?'Forzi la botola…':'Scassini la botola con pazienza…',min:noisy?25:60,sec:noisy?9:16,fx:{energy:10},pay:0,k:'botola',a:{noisy,id:b.id}});return null}
-function roofSpot(b){const p=S.p,d=ensureRoof(b),near=(o,r)=>o&&Math.hypot(o.x-p.x,o.y-p.y)<(r||18);
+function roofSpot(b){const p=S.p,d=ensureRoof(b),near=(o,r)=>o&&Math.hypot(o.x-p.x,o.y-p.y)<(r||30);
  for(const it of d.items)if(!rtTaken(b,it.k)&&near(it)){const a=roofItemAct(b,it);if(a)return a}
  if(d.hatch&&near(d.hatch))return{l:'Esamina la botola',f:()=>heistGo(b)};
  if(ownRoof(b)&&near(d.stash)){return{l:'Cassetta nascosta',f:()=>openPanel(stashPanel(b))}}
@@ -2636,6 +2636,106 @@ const _ag=PLC.agenzia;PLC.agenzia=function(){const c=_ag();if(!c.opts.length)ret
 function invPanel(sub){const M=S.fl.inv=S.fl.inv||{};return sub('Investimenti',INV.map(([k,n,p,y])=>btn((M[k]?'Vendi '+n+' a '+fmt(p*.85):'Compra '+n+' a '+fmt(p))+' · rende '+fmt(y)+'/sett.',()=>{const B=bk();
  if(M[k]){delete M[k];S.p.money+=Math.round(p*.85)}else if(S.p.money+B.bal<p)say('Non hai abbastanza soldi.');else{const a=Math.min(S.p.money,p);S.p.money-=a;B.bal-=p-a;M[k]=day()+7}return invPanel(sub)})))}
 const _dx=dailyExtras;dailyExtras=function(){_dx();const M=S.fl.inv||{};for(const[k,n,p,y]of INV)while(M[k]&&day()>=M[k]){S.p.money+=y;M[k]+=7;note(n+': incassi '+fmt(y)+' di rendita.')}};
+
+//#### MODULO: SPESA, CUCINA, DIVANO, PULSANTI ####
+// nome, giorni in ghiacciaia (0 = dispensa), sazietà, da cucinare, prezzo
+const GOODS={salsicce:['Salsicce',3,35,1,12],bistecca:['Bistecca',3,50,1,25],spezzatino:['Spezzatino di manzo',3,45,1,18],pancetta:['Pancetta',12,22,1,14],
+latte:['Bottiglia di latte',3,14,0,7],uova:['Uova (mezza dozzina)',10,28,1,14],burro:['Burro',10,10,0,12],formaggio:['Formaggio fresco',8,22,0,15],
+patate:['Patate',0,22,1,6],verdure:['Cavolo e cipolle',0,18,1,5],pomodori:['Pomodori',0,16,0,6],arance:['Arance',0,12,0,8]};
+function stock(){const s=S.p.st=S.p.st||{};if(S.p.disp){s.patate=(s.patate||[]).concat(Array(S.p.disp).fill(99999));S.p.disp=0}
+ for(const k in s)s[k]=s[k].filter(e=>e>day());return s}
+const qty=k=>(stock()[k]||[]).length;
+
+function goods(id,text,keys,extra){PLC[id]=()=>({pid:id,art:id,title:BI[id].n,
+ text:isOpen(id)?text+'\nHai '+fmt(S.p.money):'Chiuso. Orario '+hoursOf(id)+'.',
+ opts:isOpen(id)?(extra?extra():[]).concat(keys.map(k=>{const[n,d,,,pr]=GOODS[k];return btn('Porta a casa: '+n+' '+fmt(pr)+' (hai '+qty(k)+')',()=>{
+  if(!S.fl.hm)say('Non hai una casa dove portare la spesa.');
+  else if(spend(pr)){const s=stock();(s[k]=s[k]||[]).push(d?day()+d:99999);adv(5,false);say(n+': riposto in '+(d?'ghiacciaia.':'dispensa.'))}
+  return PLC[id]()})})):[]})}
+const now_=(l,pr,sat,en,msg,id)=>btn(l+' '+fmt(pr),()=>{if(spend(pr)){S.p.food=cl(S.p.food+sat);S.p.energy=cl(S.p.energy+en);adv(5,false);say(msg)}return PLC[id]()});
+goods('macellaio','Carne cruda, incartata nella carta da macellaio.',['salsicce','bistecca','spezzatino','pancetta']);
+goods('latteria','Bidoni di latta, banco di marmo.',['latte','uova','burro','formaggio'],()=>hour()<12?[now_('Bicchiere di latte fresco',4,10,3,'Latte ancora tiepido.','latteria')]:[]);
+goods('fruttivendolo','Cassette sui banchi di legno.',['patate','verdure','pomodori','arance'],()=>[now_('Una mela al volo',2,7,1,'Mela croccante.','fruttivendolo'),now_('Una banana al volo',3,10,1,'Banana matura.','fruttivendolo')]);
+
+function eatStock(k){const[n,,sat,cook]=GOODS[k],s=stock();if(!qty(k))return;s[k].shift();let v=sat,m=n;
+ if(cook){const side=['patate','verdure'].find(x=>x!==k&&qty(x));if(side&&!['patate','verdure','uova'].includes(k)){s[side].shift();v+=10;m+=' con contorno'}}
+ S.p.food=cl(S.p.food+v);adv(cook?30:5,false);say(m+': sazietà +'+v)}
+function larder(mode){const keys=Object.keys(GOODS).filter(k=>qty(k)&&(mode==='stufa'?GOODS[k][3]:!!GOODS[k][1]===(mode==='ghiaccio')));
+ return cvx({stufa:'Stufa',ghiaccio:'Ghiacciaia',dispensa:'Dispensa'}[mode],[keys.length?'Cosa prendi?':'Non c’è niente.'],
+ keys.map(k=>{const raw=GOODS[k][3]&&mode!=='stufa';return btn(GOODS[k][0]+' ×'+qty(k)+(raw?' (da cuocere sulla stufa)':''),()=>{eatStock(k);return larder(mode)},raw)}).concat([btn('Chiudi',()=>null)]))}
+
+for(const id of['casa_stanza','casa_appartamento','casa_villino']){const R=INTR[id],acts=R.acts,paint=R.paint;
+ R.solid.push([204,256,40,26],[316,248,34,34]);
+ R.acts=()=>acts().filter(a=>!a.l.startsWith('Cucina')).concat([{l:'Stufa: cucinare',x:292,y:200,f:()=>openPanel(larder('stufa'))},
+  {l:'Aprire la dispensa',x:224,y:246,f:()=>openPanel(larder('dispensa'))},{l:'Aprire la ghiacciaia',x:308,y:262,f:()=>openPanel(larder('ghiaccio'))}]);
+ R.paint=()=>{const c=paint(),g=c.getContext('2d'),r=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)};
+  r(207,259,40,26,'rgba(0,0,0,.3)');r(204,256,40,26,'#6a4428');for(let i=0;i<5;i++){r(207+i*7,259,5,8,['#c8a24a','#a8362a','#d8d0b8'][i%3]);r(207+i*7,271,5,8,['#d8d0b8','#5a7a4a'][i%2])}r(204,268,40,2,'#3a2414');
+  r(319,251,34,34,'rgba(0,0,0,.3)');r(316,248,34,34,'#a8794a');r(319,251,28,10,'#c49660');r(319,264,28,15,'#c49660');r(342,254,3,4,'#d8d8d0');r(342,269,3,5,'#d8d8d0');
+  g.fillStyle='#2a1a10';g.font='italic 7px Georgia';g.textAlign='center';g.fillText('dispensa',224,253);g.fillText('ghiacciaia',333,245);return c}}
+
+const _sr=startRest;startRest=function(k){_sr(k);REST.back=[INT.x,INT.y];INT.mv=false;
+ if(k==='divano'){INT.x=38;INT.y=222;INT.seat=0}else INT.bed=1};
+const _wk=wake;wake=function(){if(INT&&REST){[INT.x,INT.y]=REST.back;INT.seat=-1;INT.bed=0}_wk()};
+const _ri=renderInt;renderInt=function(now){if(!INT.bed)return _ri(now);
+ const x=INT.x;INT.x=-999;_ri(now);INT.x=x;
+ const c=ctx,R=RM(),sc=Math.min(cv.width/R.w,cv.height*.4/R.h),dot=(a,b,r,f,s,e)=>{c.fillStyle=f;c.beginPath();c.arc(a,b,r,s||0,e||6.3);c.fill()};
+ c.setTransform(sc,0,0,sc,(cv.width-R.w*sc)/2,cv.height*.375+(cv.height*.4-R.h*sc)/2);
+ dot(32,41,6,'#dcb490');dot(32,40,6,'#2a1c14',3.14,6.28);c.fillStyle='#2a1c14';c.fillRect(29,42,2,.8);c.fillRect(33,42,2,.8);
+ c.fillStyle='#8a2a24';rr(c,19,48,50,25,5);c.fill();c.fillStyle='#eee6d0';c.fillRect(19,48,50,4);
+ c.fillStyle='#fff';c.font='bold 9px Georgia';c.fillText('z',45+Math.sin(now/500)*3,36-(now/90%10));c.setTransform(1,0,0,1,0,0)};
+
+const _nt4=nearTarget;nearTarget=function(){if(REST)return null;const r=_nt4();
+ if(!INT&&S.p.roof){const b=curRoof(),a=b&&roofSpot(b);if(a)return r&&r.l!==a.l?{l:a.l,f:a.f,alt:{l:r.l,f:r.f}}:a}return r};
+
+function paintStalls(){const g=MAP.getContext('2d'),r=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)};
+ let b=BI.fruttivendolo,gy=b.y+b.h+FH,dp=b.door[0];
+ for(const[x,w]of[[b.x+3,dp-b.x-18],[dp+15,b.x+b.w-20-dp-15]]){r(x+1,gy-4,2,7,'#4a2c18');r(x+w-3,gy-4,2,7,'#4a2c18');r(x,gy-10,w,7,'#8a6032');r(x,gy-7,w,1,'#5a3a1c');
+  for(let i=0;i*9+8<=w;i++){r(x+i*9,gy-17,8,7,'#b08a50');for(let k=0;k<3;k++){g.fillStyle=['#d8601c','#b02a22','#5a8a3a','#d8b030'][i%4];g.beginPath();g.arc(x+i*9+2+k*2.2,gy-17+(k%2),2,0,6.3);g.fill()}}}
+ b=BI.latteria;gy=b.y+b.h+FH;for(let i=0;i<3;i++){const x=b.x+20+i*12;r(x,gy-13,9,13,'#b8bcc0');r(x+2,gy-17,5,4,'#8a9098');r(x,gy-9,9,1.5,'#6a7078')}}
+const _pf=paintFacades;paintFacades=function(){_pf();paintStalls()};
+
+// i pulsanti si alzano sopra il pannello in basso, di qualunque altezza sia
+setInterval(()=>{const a=$('ap'),on=a.style.display==='block';document.documentElement.style.setProperty('--ap',on?a.offsetHeight+8+'px':'0px');
+ $('bAz').style.display=INT||on?'none':''},200);
+
+//#### MODULO: DIALOGHI DI STORIA: coerenti con grado e tempo ####
+delete DST.nino; // contraddiceva la moglie morta
+const OLD2=/chi è salvo|parlami di salvo|nome a salvo|paghi meglio|presentazione con la gente|lavoro serio|dove si può trovare lavoro|appena sbarcato/i,
+OLD3=/cerco( solo)? lavoro|chi comanda|come si guadagna rispetto|come funziona questo quartiere|dove si mangia bene|dove si dorme/i;
+// [grado min, grado max, apertura, [risposta, replica, fiducia, cosa dirà giorni dopo]]
+const STORY={
+nino:[[0,1,'Nino ti mette davanti un piatto che non hai ordinato. «Da quanto non mangi seduto? Dimmi la verità.»',
+ [['Da quando sono sceso dalla nave.','«Lo immaginavo. Mangia. Anch’io sono sbarcato così, e uno mi ha dato un piatto. Non mi ha chiesto niente: fallo anche tu, un giorno.»',.6,'Nino indica il tavolo. «Quello resta il tuo posto, quando le cose girano male.»'],
+  ['Me la cavo, grazie.','«L’orgoglio non riempie lo stomaco.» Lascia lì il piatto lo stesso.',.1,'«Ti vedo ancora fare il duro. Almeno passa a salutare.»']]],
+ [2,7,'Nino aspetta che l’ultimo cliente esca. «Adesso lavori per Salvo. Non dire di no, lo sanno anche le sedie. Nel mio locale come ti comporti?»',
+ [['Qui sono solo un cliente.','«Bene. Finché è così, la porta resta aperta.»',.8,'«Hai mantenuto la parola: da te qui dentro nessun guaio. Me ne ricordo.»'],
+  ['Se serve, ti proteggo io.','Nino si irrigidisce. «La protezione la pago già, e so quanto costa. Non diventare un altro che passa a riscuotere.»',-.5,'Nino ti serve senza guardarti. «Ci ho pensato, a quella tua offerta. Non mi è piaciuta.»']]]],
+rosa:[[0,1,'Rosa sta contando le monete due volte. «La farina è aumentata ancora. Se alzo il pane, la gente del palazzo non lo compra più.»',
+ [['Aumenti poco, capiranno.','«Un centesimo. Forse hai ragione: chi vuole bene alla bottega resta.»',.4,'«Ho alzato di un centesimo. Qualcuno ha brontolato, ma sono tornati tutti.»'],
+  ['Resista, per ora.','«Resistere. Dormirò due ore in meno, tanto sono vecchia.»',.4,'Rosa ha le occhiaie. «Il prezzo è quello di prima. La schiena no.»']]],
+ [3,7,'Rosa chiude la porta della bottega. «Due uomini sono passati a dirmi che il forno “potrebbe prendere fuoco”. Tu sai chi li manda?»',
+ [['Ci penso io. Nessuno la tocca.','«Non voglio sapere come. Voglio solo aprire domattina.»',1,'«Non sono più tornati. Grazie... anche se mi fa paura che tu sia così ascoltato.»'],
+  ['Paghi, è meglio per lei.','Rosa ti guarda a lungo. «Ti davo il pane secco quando non avevi niente. E adesso parli così.»',-1.5,'«Pago, ogni venerdì. Quando ti vedo entrare non so più chi sto salutando.»']]]],
+vito:[[0,1,'Vito si massaggia la spalla. «Domani arriva un piroscafo da Napoli, si scarica fino a notte. Reggi o mi lasci a metà?»',
+ [['Reggo fino all’ultima cassa.','«Vedremo. La gente che promette la riconosco dalle cinque del pomeriggio in poi.»',.5,'«Quel piroscafo... mezza squadra si lamentava. Di te ho sentito poco, ed è un complimento.»'],
+  ['Dipende dalla paga.','«La paga è quella. Chi tratta con me il primo mese, di solito non vede il secondo.»',-.3,'«Hai ancora voglia di trattare, o hai imparato?»']]],
+ [2,7,'Vito non ti stringe la mano subito. «So con chi stai. Sul molo spariscono casse e la colpa ricade sulla mia squadra. Ho due figli.»',
+ [['La tua squadra non la tocco.','«Te lo ricorderò. Non per Salvo: per me.»',1,'«Questa settimana non è mancato niente dai miei turni. Ho capito.»'],
+  ['Guarda altrove e ci guadagni.','«Ci guadagno una cella.» Sputa a terra. «Non me lo chiedere più.»',-1.2,'«Ho cambiato i turni di notte. Non farmi domande, e io non ne faccio a te.»']]]],
+assunta:[[0,1,'Assunta ha una busta in mano. «Un paesano è morto in cantiere. Facciamo la colletta per la vedova. Nessuno è obbligato.»',
+ [['Metto quello che posso.','«Anche poco, da chi ha poco.» Scrive il tuo nome sul registro.',.8,'«La vedova ha chiesto chi fossi. Le ho detto: uno dei nostri.»'],
+  ['Non posso, mi dispiace.','«Lo so, figliolo. Vieni almeno al funerale.»',.1,'«Al funerale eravamo in pochi. La prossima volta, fatti vedere.»']]],
+ [3,7,'Assunta parla piano. «Al Circolo dicono che il figlio dei Greco vuole seguirti. Ha sedici anni. Sua madre piange.»',
+ [['Lo rimando a casa.','«Fallo davvero. A te daranno retta più che a me.»',1,'«Il ragazzo è tornato a bottega. Sua madre ti ha acceso una candela.»'],
+  ['È grande, decide lui.','«Anche tu hai deciso. Sei sicuro di essere contento?»',-.8,'«Il ragazzo non torna più a dormire. Spero che tu sappia dov’è.»']]]]};
+const _tc=talkCfg;talkCfg=function(id){const c=_tc(id);if(!c||!c.hub)return c;const rk=S.rank;
+ c.opts=c.opts.filter(o=>!(rk>=2&&OLD2.test(o.l))&&!(rk>=3&&OLD3.test(o.l)));
+ const E=STORY[id];if(!E)return c;S.fl.story=S.fl.story||{};const st=S.fl.story[id]=S.fl.story[id]||{done:{},last:-9};
+ if(st.pend){if(day()>=st.pend.d){c.text+='\n\n'+st.pend.t;st.pend=null}return c}
+ const i=E.findIndex((e,k)=>!st.done[k]&&rk>=e[0]&&rk<=e[1]);if(i<0||day()-st.last<2)return c;
+ const e=E[i];c.text+='\n\n'+e[2];
+ c.opts=e[3].map(([me,ans,t,later])=>btn('«'+me+'»',()=>{st.done[i]=1;st.last=day();st.pend={d:day()+3,t:later};trustAdd(id,t);frAdd(id,t*.6);
+  return ex(NPCD[id].n,me,[ans],[btn('Continua',()=>talkCfg(id))])})).concat([btn('Ne parliamo un’altra volta',()=>null)]);return c};
 
 cv=$('c');ctx=cv.getContext('2d');resize();bindInput();paintMap();paintExtra();paintFix();paintExtra2();paintGasStationLot();paintExtra3();paintFacades();
 $('bm').height=Math.round(380*WH/WW);
